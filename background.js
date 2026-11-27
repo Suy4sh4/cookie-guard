@@ -14,29 +14,37 @@ Reply with ONLY the single capital letter of the correct option (A, B, C, or D).
 
 async function request(messages, maxTokens) {
   let lastError = '';
+  let noThinking = true;
 
   for (const model of models) {
     try {
+      const body = {
+        model,
+        messages,
+        temperature: 0.1,
+        top_p: 0.7,
+        max_tokens: maxTokens,
+        stream: false
+      };
+      if (noThinking) body.chat_template_kwargs = { enable_thinking: false };
+
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Authorization': 'Bearer ' + token,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature: 0.1,
-          top_p: 0.7,
-          max_tokens: maxTokens,
-          stream: false
-        })
+        body: JSON.stringify(body)
       });
 
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
         lastError = data.message || data.error?.message || ('HTTP ' + res.status);
+        if (res.status === 400 && noThinking) {
+          noThinking = false;
+          continue;
+        }
         if (res.status === 404 || res.status === 410 || /model|end of life/i.test(lastError)) continue;
         throw new Error(lastError);
       }
@@ -63,7 +71,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     request([
       { role: 'system', content: instruction },
       { role: 'user', content: String(msg.question || '').slice(0, 6000) }
-    ], 3000)
+    ], 256)
       .then(text => {
         const letter = pickLetter(text);
         sendResponse(letter ? { ok: true, letter } : { ok: true, reason: 'no_answer' });
@@ -73,7 +81,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   }
 
   if (msg.action === 'testAI') {
-    request([{ role: 'user', content: 'Reply with exactly: OK' }], 1024)
+    request([{ role: 'user', content: 'Reply with exactly: OK' }], 64)
       .then(text => sendResponse({ ok: true, answer: text }))
       .catch(err => sendResponse({ ok: false, error: err.message }));
     return true;
