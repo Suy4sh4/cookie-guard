@@ -263,23 +263,32 @@ function clearIndicator() {
   lastKey = '';
 }
 
-function stateWait() {
+function resetDots() {
   const host = indicator();
-  host.className = 'wait';
-  host.shadowRoot.querySelectorAll('i').forEach(d => d.classList.remove('on'));
+  host.removeAttribute('class');
+  host.shadowRoot.querySelectorAll('i').forEach(dot => {
+    dot.removeAttribute('style');
+    dot.classList.remove('on');
+  });
+  return host;
+}
+
+function stateWait() {
+  const host = resetDots();
+  host.setAttribute('class', 'wait');
   clearTimeout(host._timer);
 }
 
 function stateFault() {
-  const host = indicator();
-  host.className = 'fault';
+  const host = resetDots();
+  host.setAttribute('class', 'fault');
   clearTimeout(host._timer);
   host._timer = setTimeout(clearIndicator, 3000);
 }
 
 function stateWarn() {
-  const host = indicator();
-  host.className = 'warn';
+  const host = resetDots();
+  host.setAttribute('class', 'warn');
   clearTimeout(host._timer);
   host._timer = setTimeout(clearIndicator, 3000);
 }
@@ -288,10 +297,11 @@ function stateAnswer(letter) {
   const idx = letter.toUpperCase().charCodeAt(0) - 65;
   if (idx < 0 || idx > 3) return;
 
-  const host = indicator();
-  host.className = '';
+  const host = resetDots();
   host.shadowRoot.querySelectorAll('i').forEach((dot, i) => {
-    dot.classList.toggle('on', i <= idx);
+    const on = i <= idx;
+    dot.style.background = on ? '#f8fafc' : '#475569';
+    dot.style.opacity = on ? '1' : '.18';
   });
 
   clearTimeout(host._timer);
