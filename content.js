@@ -221,7 +221,7 @@ function indicator() {
         bottom: 12px;
         z-index: 2147483647;
         display: block;
-        opacity: .32;
+        opacity: .9;
         pointer-events: none;
       }
       .row { display: flex; gap: 2px; }
@@ -230,19 +230,18 @@ function indicator() {
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background: #475569;
+        background: #cbd5e1;
       }
-      i.on { background: #f8fafc; }
-      :host(.wait) i:not(:first-child) { opacity: 0; }
-      :host(.wait) i:first-child { animation: pulse .7s infinite; }
+      :host(.wait) i:not(:first-child) { opacity: .15; }
+      :host(.wait) i:first-child { background: #2563eb; animation: pulse .7s infinite; }
       :host(.fault) i {
         background: #ef4444;
-        opacity: .3;
+        opacity: .6;
         animation: pulse .7s infinite;
       }
       :host(.warn) i {
         background: #eab308;
-        opacity: .3;
+        opacity: .6;
         animation: pulse .7s infinite;
       }
       @keyframes pulse { 50% { opacity: .08; } }
@@ -300,8 +299,8 @@ function stateAnswer(letter) {
   const host = resetDots();
   host.shadowRoot.querySelectorAll('i').forEach((dot, i) => {
     const on = i <= idx;
-    dot.style.background = on ? '#f8fafc' : '#475569';
-    dot.style.opacity = on ? '1' : '.18';
+    dot.style.background = on ? '#2563eb' : '#cbd5e1';
+    dot.style.opacity = on ? '1' : '.45';
   });
 
   clearTimeout(host._timer);
